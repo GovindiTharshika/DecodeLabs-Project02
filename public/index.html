@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DecodeLabs Project 2 – Interactive API Test Dashboard for the Task Manager REST API"
+    />
+    <title>DecodeLabs | Task Manager API Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ── Animated Background ─────────────────────────────────────── -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+    <!-- ── Header ──────────────────────────────────────────────────── -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" fill="currentColor" opacity="0.9" />
+              <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none" />
+              <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+          </div>
+          <div>
+            <span class="logo-brand">DecodeLabs</span>
+            <span class="logo-sub">Task Manager API</span>
+          </div>
+        </div>
+        <nav class="header-nav">
+          <div id="status-indicator" class="status-pill checking">
+            <span class="status-dot"></span>
+            <span id="status-text">Checking…</span>
+          </div>
+          <span class="badge-project">Project 2</span>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ── Main Layout ──────────────────────────────────────────────── -->
+    <main class="main">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-tag">Backend API Development</div>
+        <h1 class="hero-title">Task Manager <span class="gradient-text">REST API</span></h1>
+        <p class="hero-subtitle">
+          A production-ready API with GET &amp; POST endpoints, data validation, and structured
+          JSON responses. Test every endpoint interactively below.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-value">9</span>
+            <span class="stat-label">Endpoints</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">5</span>
+            <span class="stat-label">HTTP Methods</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">100%</span>
+            <span class="stat-label">Validated</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tabs-wrapper">
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tab-tasks" role="tab" data-tab="tasks" onclick="switchTab('tasks')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Tasks
+          </button>
+          <button class="tab" id="tab-users" role="tab" data-tab="users" onclick="switchTab('users')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Users
+          </button>
+          <button class="tab" id="tab-health" role="tab" data-tab="health" onclick="switchTab('health')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Health
+          </button>
+        </div>
+      </div>
+
+      <!-- ── TASKS TAB ─────────────────────────────────────────────── -->
+      <div id="panel-tasks" class="panel active">
+        <div class="panel-grid">
+
+          <!-- GET All Tasks -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code class="endpoint-path">/api/tasks</code>
+            </div>
+            <p class="endpoint-desc">Retrieve all tasks. Filter by status or priority.</p>
+            <div class="form-group">
+              <label class="form-label" for="filter-status">Filter by Status</label>
+              <select id="filter-status" class="form-input">
+                <option value="">All</option>
+                <option value="pending">pending</option>
+                <option value="in-progress">in-progress</option>
+                <option value="completed">completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filter-priority">Filter by Priority</label>
+              <select id="filter-priority" class="form-input">
+                <option value="">All</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <button class="btn btn-get" id="btn-get-tasks" onclick="getAllTasks()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              Send Request
+            </button>
+            <div id="res-get-tasks" class="response-box hidden"></div>
+          </div>
+
+          <!-- GET Task by ID -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code class="endpoint-path">/api/tasks/:id</code>
+            </div>
+            <p class="endpoint-desc">Retrieve a single task using its unique ID.</p>
+            <div class="form-group">
+              <label class="form-label" for="get-task-id">Task ID</label>
+              <input id="get-task-id" class="form-input" type="text" placeholder="Paste task UUID here…" />
+            </div>
+            <button class="btn btn-get" id="btn-get-task" onclick="getTaskById()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              Send Request
+            </button>
+            <div id="res-get-task" class="response-box hidden"></div>
+          </div>
+
+          <!-- POST Create Task -->
+          <div class="endpoint-card featured">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code class="endpoint-path">/api/tasks</code>
+            </div>
+            <p class="endpoint-desc">Create a new task with validation on all fields.</p>
+            <div class="form-group">
+              <label class="form-label" for="new-title">Title <span class="required">*</span></label>
+              <input id="new-title" class="form-input" type="text" placeholder="e.g. Build login page" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="new-desc">Description</label>
+              <textarea id="new-desc" class="form-input form-textarea" placeholder="Optional details about the task…"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="new-priority">Priority</label>
+                <select id="new-priority" class="form-input">
+                  <option value="medium">medium</option>
+                  <option value="low">low</option>
+                  <option value="high">high</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-status">Status</label>
+                <select id="new-status" class="form-input">
+                  <option value="pending">pending</option>
+                  <option value="in-progress">in-progress</option>
+                  <option value="completed">completed</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="new-due">Due Date</label>
+              <input id="new-due" class="form-input" type="date" />
+            </div>
+            <button class="btn btn-post" id="btn-create-task" onclick="createTask()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Create Task
+            </button>
+            <div id="res-create-task" class="response-box hidden"></div>
+          </div>
+
+          <!-- PUT Update Task -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method put">PUT</span>
+              <code class="endpoint-path">/api/tasks/:id</code>
+            </div>
+            <p class="endpoint-desc">Update an existing task. Only provided fields are modified.</p>
+            <div class="form-group">
+              <label class="form-label" for="upd-id">Task ID <span class="required">*</span></label>
+              <input id="upd-id" class="form-input" type="text" placeholder="Task UUID to update…" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="upd-title">New Title</label>
+              <input id="upd-title" class="form-input" type="text" placeholder="Leave blank to keep current" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="upd-status">New Status</label>
+                <select id="upd-status" class="form-input">
+                  <option value="">No change</option>
+                  <option value="pending">pending</option>
+                  <option value="in-progress">in-progress</option>
+                  <option value="completed">completed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="upd-priority">New Priority</label>
+                <select id="upd-priority" class="form-input">
+                  <option value="">No change</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-put" id="btn-update-task" onclick="updateTask()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Update Task
+            </button>
+            <div id="res-update-task" class="response-box hidden"></div>
+          </div>
+
+          <!-- DELETE Task -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code class="endpoint-path">/api/tasks/:id</code>
+            </div>
+            <p class="endpoint-desc">Permanently delete a task by its ID.</p>
+            <div class="form-group">
+              <label class="form-label" for="del-id">Task ID <span class="required">*</span></label>
+              <input id="del-id" class="form-input" type="text" placeholder="Task UUID to delete…" />
+            </div>
+            <button class="btn btn-delete" id="btn-delete-task" onclick="deleteTask()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Delete Task
+            </button>
+            <div id="res-delete-task" class="response-box hidden"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── USERS TAB ──────────────────────────────────────────────── -->
+      <div id="panel-users" class="panel">
+        <div class="panel-grid">
+
+          <!-- GET All Users -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code class="endpoint-path">/api/users</code>
+            </div>
+            <p class="endpoint-desc">Retrieve all registered users. Passwords are never returned.</p>
+            <button class="btn btn-get" id="btn-get-users" onclick="getAllUsers()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              Get All Users
+            </button>
+            <div id="res-get-users" class="response-box hidden"></div>
+          </div>
+
+          <!-- POST Register -->
+          <div class="endpoint-card featured">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code class="endpoint-path">/api/users/register</code>
+            </div>
+            <p class="endpoint-desc">Register a new user account with full input validation.</p>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name <span class="required">*</span></label>
+              <input id="reg-name" class="form-input" type="text" placeholder="e.g. Govindi Tharshika" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email <span class="required">*</span></label>
+              <input id="reg-email" class="form-input" type="email" placeholder="e.g. you@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-pass">Password <span class="required">*</span></label>
+              <input id="reg-pass" class="form-input" type="password" placeholder="Min 6 characters" />
+            </div>
+            <button class="btn btn-post" id="btn-register" onclick="registerUser()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              Register
+            </button>
+            <div id="res-register" class="response-box hidden"></div>
+          </div>
+
+          <!-- POST Login -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code class="endpoint-path">/api/users/login</code>
+            </div>
+            <p class="endpoint-desc">Authenticate and receive an API access token.</p>
+            <div class="info-box">
+              <strong>Demo Credentials:</strong><br/>
+              Email: <code>demo@decodelabs.tech</code><br/>
+              Password: <code>demo123</code>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email <span class="required">*</span></label>
+              <input id="login-email" class="form-input" type="email" value="demo@decodelabs.tech" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-pass">Password <span class="required">*</span></label>
+              <input id="login-pass" class="form-input" type="password" value="demo123" />
+            </div>
+            <button class="btn btn-post" id="btn-login" onclick="loginUser()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              Login
+            </button>
+            <div id="res-login" class="response-box hidden"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── HEALTH TAB ─────────────────────────────────────────────── -->
+      <div id="panel-health" class="panel">
+        <div class="health-wrapper">
+          <div class="endpoint-card health-card">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code class="endpoint-path">/api/health</code>
+            </div>
+            <p class="endpoint-desc">
+              Ping the server to check its current status, uptime, and version information.
+              This is typically the first endpoint you check to confirm the API is online.
+            </p>
+            <button class="btn btn-get" id="btn-health" onclick="checkHealth()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Check Server Health
+            </button>
+            <div id="res-health" class="response-box hidden"></div>
+          </div>
+
+          <!-- API Reference -->
+          <div class="reference-card">
+            <h2 class="reference-title">API Reference</h2>
+            <div class="ref-table-wrapper">
+              <table class="ref-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Description</th>
+                    <th>Status Codes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="method get sm">GET</span></td><td><code>/api/health</code></td><td>Server health check</td><td>200</td></tr>
+                  <tr><td><span class="method get sm">GET</span></td><td><code>/api/tasks</code></td><td>List all tasks</td><td>200, 400</td></tr>
+                  <tr><td><span class="method get sm">GET</span></td><td><code>/api/tasks/:id</code></td><td>Get task by ID</td><td>200, 404</td></tr>
+                  <tr><td><span class="method post sm">POST</span></td><td><code>/api/tasks</code></td><td>Create new task</td><td>201, 422</td></tr>
+                  <tr><td><span class="method put sm">PUT</span></td><td><code>/api/tasks/:id</code></td><td>Update a task</td><td>200, 404, 422</td></tr>
+                  <tr><td><span class="method delete sm">DELETE</span></td><td><code>/api/tasks/:id</code></td><td>Delete a task</td><td>200, 404</td></tr>
+                  <tr><td><span class="method get sm">GET</span></td><td><code>/api/users</code></td><td>List all users</td><td>200</td></tr>
+                  <tr><td><span class="method post sm">POST</span></td><td><code>/api/users/register</code></td><td>Register user</td><td>201, 409, 422</td></tr>
+                  <tr><td><span class="method post sm">POST</span></td><td><code>/api/users/login</code></td><td>Login user</td><td>200, 400, 401</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ── Footer ──────────────────────────────────────────────────── -->
+    <footer class="footer">
+      <p>
+        <strong>DecodeLabs</strong> · Industrial Training Kit · Batch 2026 ·
+        Project 2: Backend API Development
+      </p>
+      <p class="footer-sub">Built with Node.js + Express · Running on localhost:3000</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
